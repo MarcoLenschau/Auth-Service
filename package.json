@@ -1,0 +1,30 @@
+{
+  "name": "auth-service",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "test": "jest",
+    "start": "tsc && node dist/server.js",
+    "build": "tsc"
+  },
+  "keywords": [
+    "authentication",
+    "service",
+    "nodejs",
+    "express"
+  ],
+  "author": "Marco Lenschau",
+  "license": "MIT",
+  "description": "A Node.js authentication service",
+  "dependencies": {
+    "argon2": "^0.44.0",
+    "dotenv": "^17.4.0",
+    "express": "^5.2.1",
+    "mongodb": "^7.1.1",
+    "mongoose": "^9.4.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.5.2"
+  }
+}
