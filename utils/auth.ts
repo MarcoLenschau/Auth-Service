@@ -11,7 +11,7 @@ const mongoose = require('mongoose');
 let dbConnected = false;
 
 const createJwtToken = (user: any) => {
-    return jwt.sign({userId: user._id, email: user.email}, process.env.JWT_SECRET!, {expiresIn: "1h"});
+    return jwt.sign({userId: user._id, email: user.email}, process.env.JWT_SECRET!, {expiresIn: process.env.EXPIRATION_TIME});
 }
 
 const createToken = async (user: any) => {
