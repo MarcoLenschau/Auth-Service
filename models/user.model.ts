@@ -1,6 +1,17 @@
-import mongoose from 'mongoose';
+import mongoose, { Model } from "mongoose";
 
-const userSchema = new mongoose.Schema({
+interface IUser {
+  username: string;
+  email: string;
+  password?: string;
+  provider?: 'local' | 'google' | 'apple' | 'github';
+  providerId?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+  refreshToken?: string;
+}
+
+const userSchema = new mongoose.Schema<IUser>({
   username: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String },
@@ -8,11 +19,10 @@ const userSchema = new mongoose.Schema({
   providerId: { type: String },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
-  refreshTokens: [{ type: String }],
-}, {
-  versionKey: false
+  refreshToken: { type: String },
 });
 
-const User = mongoose.models.User || mongoose.model('User', userSchema);
+const User: Model<IUser> =
+  mongoose.models.User || mongoose.model<IUser>("User", userSchema);
 
 export { User };
