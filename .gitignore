@@ -4,8 +4,5 @@ node_modules/
 # Build output
 dist/
 
-# Logs
-package-lock.json
-
 # Environment variables
 .env

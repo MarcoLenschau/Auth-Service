@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>OTP Testclient</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #181a1b;
+      --panel: #23272b;
+      --accent: #3a3f44;
+      --input: #23272b;
+      --input-border: #444950;
+      --text: #f1f1f1;
+      --text-muted: #b0b3b8;
+      --primary: #4f8cff;
+      --success: #2ecc71;
+      --danger: #e74c3c;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+      min-height: 100vh;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 0 1em;
+      scrollbar-color: #22262a var(--panel);
+      scrollbar-width: thin;
+    }
+    .container {
+      background: var(--panel);
+      border-radius: 1.2em;
+      box-shadow: 0 4px 32px #000a;
+      padding: 2em 2em 1.5em 2em;
+      max-width: 400px;
+      width: 100%;
+      margin: 2em 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2em;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2em;
+      font-weight: 600;
+      margin: 0 0 0.5em 0;
+      color: var(--primary);
+    }
+    label {
+      color: var(--text-muted);
+      font-size: 0.98em;
+      margin-bottom: 0.2em;
+      display: block;
+    }
+    input {
+      width: 100%;
+      padding: 0.7em 1em;
+      border-radius: 0.5em;
+      border: 1px solid var(--input-border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 1em;
+      margin-bottom: 0.5em;
+      box-sizing: border-box;
+      outline: none;
+      transition: border 0.2s;
+    }
+    input:focus {
+      border-color: var(--primary);
+    }
+    button {
+      width: 100%;
+      padding: 0.8em 0;
+      border: none;
+      border-radius: 0.5em;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.2em;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+    .qr {
+      display: flex;
+      justify-content: center;
+      margin: 1em 0 0.5em 0;
+    }
+    .secret {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1em;
+      margin-bottom: 0.5em;
+      word-break: break-all;
+    }
+    .result {
+      text-align: center;
+      font-size: 1.1em;
+      margin-top: 0.5em;
+    }
+    .result.success {
+      color: var(--success);
+    }
+    .result.error {
+      color: var(--danger);
+    }
+    pre {
+      background: var(--accent);
+      color: var(--text-muted);
+      padding: 1em;
+      border-radius: 0.5em;
+      font-size: 0.95em;
+      overflow-x: auto;
+      margin-top: 1em;
+    }
+    /* Dunkle Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      background: var(--panel);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #22262a;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #444950;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 1em 0.5em;
+        max-width: 98vw;
+      }
+      h1 {
+        font-size: 1.3em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>OTP Testclient</h1>
+  <label for="email">E-Mail</label>
+  <input id="email" placeholder="E-Mail" autocomplete="username email" />
+    <button onclick="setupOtp()">OTP-Setup (Generate QR)</button>
+    <div class="qr" id="qr"></div>
+    <div class="secret" id="secret"></div>
+    <label for="otp">OTP-Code</label>
+    <input id="otp" placeholder="OTP-Code" maxlength="6" autocomplete="one-time-code" />
+    <button onclick="verifyOtp()">OTP verify</button>
+    <div class="result" id="verifyResult"></div>
+    <pre id="debug"></pre>
+  </div>
+  <script>
+    async function setupOtp() {
+      const email = document.getElementById('email').value;
+      const qrDiv = document.getElementById('qr');
+      const secretDiv = document.getElementById('secret');
+      const debug = document.getElementById('debug');
+      const verifyResult = document.getElementById('verifyResult');
+      qrDiv.innerHTML = '';
+      secretDiv.textContent = '';
+      debug.textContent = '';
+      verifyResult.textContent = '';
+      const body = {};
+      if (email) body.email = email;
+      const res = await fetch('http://localhost:3000/api/otp/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data.qr) {
+        qrDiv.innerHTML = `<img src="${data.qr}" alt="QR-Code" style="max-width:180px;">`;
+      }
+      secretDiv.textContent = data.secret ? `Secret: ${data.secret}` : '';
+      debug.textContent = JSON.stringify(data, null, 2);
+    }
+    async function verifyOtp() {
+      const email = document.getElementById('email').value;
+      const token = document.getElementById('otp').value;
+      const verifyResult = document.getElementById('verifyResult');
+      const debug = document.getElementById('debug');
+      verifyResult.textContent = '';
+      debug.textContent = '';
+      const body = { token };
+      if (email) body.email = email;
+      const res = await fetch('http://localhost:3000/api/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data.verified) {
+        verifyResult.textContent = '✅ OTP korrekt!';
+        verifyResult.className = 'result success';
+      } else {
+        verifyResult.textContent = '❌ OTP falsch!';
+        verifyResult.className = 'result error';
+      }
+      debug.textContent = JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>

@@ -6,7 +6,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const fs = require('fs');
 const argon2 = require('argon2');
-let hashedPeper: string | null = null;
+const peper = process.env.PEPER!;
 const mongoose = require('mongoose');
 let dbConnected = false;
 
@@ -36,8 +36,7 @@ const connectToDb = async () => {
 const saveUserToDatabase = async (req: Request, res: Response) => {
     try {
         await connectToDb();
-        if (!hashedPeper) hashedPeper = await argon2.hash(process.env.PEPER!);
-        const hashedPassword = await argon2.hash(hashedPeper + req.body.password + hashedPeper);
+        const hashedPassword = await argon2.hash(peper + req.body.password + peper);
         const newUser = new User({
             username: req.body.username,
             email: req.body.email,
@@ -50,9 +49,9 @@ const saveUserToDatabase = async (req: Request, res: Response) => {
     }
 };
 
+
 const getHashedPeper = async () => {
-    if (!hashedPeper) hashedPeper = await argon2.hash(process.env.PEPER!);
-    return hashedPeper;
+    return peper;
 };
 
 export { createToken, createJwtToken, saveUserToDatabase, getHashedPeper, connectToDb };
