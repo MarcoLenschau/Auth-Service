@@ -20,4 +20,4 @@ app.use(logoutRoutes);
 
 if (fs.existsSync('.env')) require('dotenv').config();
 
-app.listen(process.env.PORT, () => console.log(`Auth Service is running on port ${process.env.PORT}`));
+app.listen(process.env.AUTH_SERVICE_PORT, () => console.log(`Auth Service is running on port ${process.env.AUTH_SERVICE_PORT}`));

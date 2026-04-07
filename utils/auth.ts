@@ -8,12 +8,12 @@ const peper = process.env.PEPER!;
 const mongoose = require('mongoose');
 let dbConnected = false;
 
-const createJwtToken = (user: any) => {
-    return jwt.sign({userId: user._id, email: user.email, role: user.role || "USER"}, process.env.JWT_SECRET!, {expiresIn: process.env.EXPIRATION_TIME});
+const createJwtToken = (user: any, expiresIn: string) => {
+    return jwt.sign({userId: user._id, email: user.email, role: user.role || "USER"}, process.env.JWT_SECRET!, {expiresIn});
 }
 
 const createToken = async (user: any) => {
-    const token = createJwtToken(user);
+    const token = createJwtToken(user, process.env.EXPIRATION_TIME!);
     const refreshToken = crypto.randomBytes(256).toString('hex');
     user.refreshToken = refreshToken;
     await user.save();
@@ -42,12 +42,44 @@ const saveUserToDatabase = async (req: Request, res: Response) => {
             role: req.body.role
         });
         await newUser.save();
+        await sendEmailNotification(newUser);
         return res.status(201).send("Created: User registered successfully");
     } catch (err: any) {
         return res.status(500).send("Internal Server Error");
     }
 };
 
-const getHashedPeper = async () => peper;
+/**
+ * Sends an email notification to a newly registered user.
+ *
+ * @param newUser - An object containing the details of the new user. 
+ *                  It is expected to have an `email` property.
+ * @remarks This function sends a POST request to the email service API to send a welcome email.ed.
+ * @throws Will throw an error if the fetch request fails.
+ */
+const sendEmailNotification = async (newUser: any) => {
+    const serviceToken = createServiceToken();
+    await fetch(`${process.env.EMAIL_SERVICE_URL}/api/email/send`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "token": serviceToken.toString()
+        },
+        body: JSON.stringify({
+            to: newUser.email,
+            subject: "Welcome to our service",
+            text: "Thank you for registering!"
+        })
+    });
+};
 
-export { createToken, createJwtToken, saveUserToDatabase, getHashedPeper, connectToDb };
+/**
+ * Generates a service token with a short expiration time.
+ * The token is created using a predefined payload containing the service ID, 
+ * the administrator's email (retrieved from environment variables), and an admin role.
+ * 
+ * @returns {string} A JWT token valid for 1 minute.
+ */
+const createServiceToken = () => createJwtToken({_id: "service", email: process.env.ADMIN_EMAIL!, role: "ADMIN"}, "1m");
+
+export { createToken, createJwtToken, saveUserToDatabase, connectToDb };

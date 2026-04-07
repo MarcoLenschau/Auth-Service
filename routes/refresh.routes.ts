@@ -15,7 +15,7 @@ router.post('/api/refresh', async (req: Request, res: Response) => {
     if (!user || !user.refreshToken || user.refreshToken !== refreshToken) {
         return res.status(401).send('Unauthorized: Invalid refresh token');
     }
-    const token = createJwtToken(user);
+    const token = createJwtToken(user, process.env.EXPIRATION_TIME!);
     return res.status(200).send({ token });
 });
 

@@ -1,5 +1,5 @@
 import express, { Request, Response } from 'express';
-import { createToken, getHashedPeper, connectToDb } from '../utils/auth';
+import { createToken, connectToDb } from '../utils/auth';
 import { User } from '../models/user.model';
 import mongoose from 'mongoose';
 
@@ -12,8 +12,7 @@ router.post('/api/login', async (req: Request, res: Response) => {
     }
     const user = await User.findOne({ email: req.body.email });
     if (!user) return res.status(401).send('Unauthorized: Wrong credentials');
-    const hashedPeper = await getHashedPeper();
-    const passwordToCheck = hashedPeper + req.body.password + hashedPeper;
+    const passwordToCheck = process.env.PEPER + req.body.password + process.env.PEPER;
     const isValid = await require('argon2').verify(user.password, passwordToCheck);
     if (!isValid) return res.status(401).send('Unauthorized: Wrong credentials');
     if (user.twoFactorEnabled) {
