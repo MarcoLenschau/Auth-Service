@@ -1,17 +1,15 @@
 import type { Request, Response } from 'express';
 import { User } from "../models/user.model";
 
-const app = require('express')();
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const fs = require('fs');
 const argon2 = require('argon2');
 const peper = process.env.PEPER!;
 const mongoose = require('mongoose');
 let dbConnected = false;
 
 const createJwtToken = (user: any) => {
-    return jwt.sign({userId: user._id, email: user.email}, process.env.JWT_SECRET!, {expiresIn: process.env.EXPIRATION_TIME});
+    return jwt.sign({userId: user._id, email: user.email, role: user.role || "USER"}, process.env.JWT_SECRET!, {expiresIn: process.env.EXPIRATION_TIME});
 }
 
 const createToken = async (user: any) => {
@@ -40,7 +38,8 @@ const saveUserToDatabase = async (req: Request, res: Response) => {
         const newUser = new User({
             username: req.body.username,
             email: req.body.email,
-            password: hashedPassword
+            password: hashedPassword,
+            role: req.body.role
         });
         await newUser.save();
         return res.status(201).send("Created: User registered successfully");
@@ -49,9 +48,6 @@ const saveUserToDatabase = async (req: Request, res: Response) => {
     }
 };
 
-
-const getHashedPeper = async () => {
-    return peper;
-};
+const getHashedPeper = async () => peper;
 
 export { createToken, createJwtToken, saveUserToDatabase, getHashedPeper, connectToDb };

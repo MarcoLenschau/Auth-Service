@@ -3,6 +3,7 @@ import cors from 'cors';
 import otpRoutes from './routes/otp.routes';
 import registerRoutes from './routes/register.routes';
 import loginRoutes from './routes/login.routes';
+import verifyRoutes from './routes/verify.routes';
 import refreshRoutes from './routes/refresh.routes';
 import logoutRoutes from './routes/logout.routes';
 import fs from 'fs';
@@ -14,11 +15,9 @@ app.use(otpRoutes);
 app.use(registerRoutes);
 app.use(loginRoutes);
 app.use(refreshRoutes);
-app.use(logoutRoutes);;
+app.use(verifyRoutes);
+app.use(logoutRoutes);
 
 if (fs.existsSync('.env')) require('dotenv').config();
 
-app.listen(process.env.PORT, () => {
-    console.log(`Auth Service is running on port ${process.env.PORT}`);
-});
-
+app.listen(process.env.PORT, () => console.log(`Auth Service is running on port ${process.env.PORT}`));

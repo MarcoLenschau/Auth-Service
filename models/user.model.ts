@@ -1,9 +1,10 @@
 import mongoose, { Model } from "mongoose";
-
+import { Role } from "../enums/role.enum";
 interface IUser {
   username: string;
   email: string;
   password: string;
+  role: Role;
   createdAt?: Date;
   updatedAt?: Date;
   refreshToken?: string;
@@ -17,6 +18,7 @@ const userSchema = new mongoose.Schema<IUser>({
   password: { type: String, required: true },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
+  role: { type: String, enum: Object.values(Role) },
   refreshToken: { type: String },
   twoFactorEnabled: { type: Boolean, default: false },
   twoFactorSecret: { type: String },
